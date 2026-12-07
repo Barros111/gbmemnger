@@ -81,7 +81,7 @@ static void test_structs(void) {
         free(pt);
     }
 
-    liberta(&v);
+    vec_free(&v);
     puts("ok  structs");
 }
 

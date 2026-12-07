@@ -7,6 +7,7 @@
 
 void vec_free(struct vec *v){
   free(v->vector);
+  v->vector = NULL;
   v->size = 0;
   v->elem_size = 0;
   v->index = 0;
