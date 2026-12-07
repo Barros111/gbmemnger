@@ -5,6 +5,13 @@
 
 #include "../includes/gbvector.h"
 
+void vec_free(struct vec *v){
+  free(v->vector);
+  v->size = 0;
+  v->elem_size = 0;
+  v->index = 0;
+}
+
 void *vec_get(struct vec *v, size_t index){
   if(v->index <= index){
     fprintf(stderr, "Vector get failed -> index out of bounds\n");
