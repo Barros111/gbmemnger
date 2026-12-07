@@ -1,24 +1,12 @@
-/* Testes da Fase 1: vec_init, vec_push, vec_get.
- *
- * Precisa de um vec.h com a struct vec e os protótipos.
- *
- * Compilar sem CMake (ajusta os caminhos):
- *   gcc -std=c11 -Wall -Wextra -Wpointer-arith -g -fsanitize=address,undefined \
- *       -Iinclude tests/test_vec.c src/vec.c -o test_vec && ./test_vec
- *
- * As mensagens "index out of bounds" no stderr são esperadas: vêm dos testes
- * que pedem índices inválidos de propósito.
- */
-#undef NDEBUG /* os assert correm seja qual for o tipo de build */
+#undef NDEBUG
 #include <assert.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-#include "vec.h"
+#include "../includes/gbvector.h"
 
-/* Enquanto não tens o vec_free. Depois troca o corpo por vec_free(v). */
 static void liberta(struct vec *v) { free(v->vector); }
 
 static void test_init(void) {
@@ -36,16 +24,16 @@ static void test_get_fora_dos_limites(void) {
     struct vec v;
     assert(vec_init(&v, sizeof(int)) == 0);
 
-    assert(vec_get(&v, 0) == NULL); /* vetor vazio */
+    assert(vec_get(&v, 0) == NULL);
 
     int x = 42;
     assert(vec_push(&v, &x) == 0);
     int *p = vec_get(&v, 0);
     assert(p != NULL && *p == 42);
-    free(p); /* o teu get devolve uma cópia alocada */
+    free(p);
 
-    assert(vec_get(&v, 1) == NULL);        /* logo a seguir ao último */
-    assert(vec_get(&v, SIZE_MAX) == NULL); /* muito longe */
+    assert(vec_get(&v, 1) == NULL);
+    assert(vec_get(&v, SIZE_MAX) == NULL);
 
     liberta(&v);
     puts("ok  get fora dos limites");
@@ -57,7 +45,7 @@ static void test_push_guarda_copia(void) {
 
     int x = 1;
     assert(vec_push(&v, &x) == 0);
-    x = 2; /* mudar a variável original não pode mudar o vetor */
+    x = 2;
 
     int *p = vec_get(&v, 0);
     assert(p != NULL && *p == 1);
@@ -69,7 +57,7 @@ static void test_push_guarda_copia(void) {
 
 struct ponto {
     double x, y;
-    char nome[13]; /* tamanho "estranho" de propósito: a struct leva padding */
+    char nome[13];
 };
 
 static void test_structs(void) {
@@ -102,7 +90,6 @@ static void test_muitos_pushes(void) {
     struct vec v;
     assert(vec_init(&v, sizeof(int)) == 0);
 
-    /* Cada vez que o size muda, houve um realloc. */
     size_t crescimentos = 0;
     size_t cap_anterior = v.size;
 
@@ -119,7 +106,6 @@ static void test_muitos_pushes(void) {
 
     printf("    %zu crescimentos para %zu pushes (capacidade final %zu)\n",
            crescimentos, N, v.size);
-    /* A duplicar a partir de 1: 2^20 = 1 048 576 >= 1 000 000, logo 20. */
     assert(crescimentos <= 21);
 
     for (size_t i = 0; i < N; i++) {
@@ -145,7 +131,7 @@ int main(void) {
     test_push_guarda_copia();
     test_structs();
     test_muitos_pushes();
-    test_init_elem_size_zero(); /* fica em último: falha até tratares este caso */
+    test_init_elem_size_zero();
     puts("\ntodos os testes passaram");
     return 0;
 }

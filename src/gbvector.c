@@ -3,12 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-struct vec{
-  void *vector;
-  size_t size;
-  size_t elem_size;
-  size_t index;
-};
+#include "../includes/gbvector.h"
 
 void *vec_get(struct vec *v, size_t index){
   if(v->index <= index){
@@ -53,9 +48,13 @@ int vec_push(struct vec *v, const void *elem){
 }
 
 int vec_init(struct vec *v, size_t elem_size){
+  if(elem_size == 0){
+    fprintf(stderr, "Vector init failed -> element size cant be 0\n");
+    return -1;
+  }
+
   v->vector = malloc(elem_size);
-   
-  if(v->vector == NULL || elem_size == 0){
+  if(v->vector == NULL){
     fprintf(stderr, "Vector init failed -> malloc\n");
     return -1;
   }
@@ -65,10 +64,4 @@ int vec_init(struct vec *v, size_t elem_size){
   v->index = 0;
   
   return 0;
-}
-
-int main(int argc, char *argv[])
-{
-
-  return EXIT_SUCCESS;
 }
